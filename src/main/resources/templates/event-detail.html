@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Webhook details</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #f3f5f9;
+            color: #172033;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+        a { color: #245bd6; }
+        section {
+            background: white;
+            border: 1px solid #dce2ec;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        pre {
+            background: #172033;
+            color: #e5edf9;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid #dce2ec;
+            overflow-wrap: anywhere;
+        }
+        code { overflow-wrap: anywhere; }
+        button {
+    background: #245bd6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1947b0;
+}
+
+button:focus-visible {
+    outline: 3px solid #93b4ff;
+    outline-offset: 3px;
+}
+    </style>
+</head>
+<body>
+<main>
+    <a th:href="@{/dashboard/endpoints/{id}/events(id=${event.endpointId})}">
+        ← Back to events
+    </a>
+
+    <h1>Webhook details</h1>
+    <p>Event ID: <code th:text="${event.id}"></code></p>
+    <p>Received at (UTC): <span th:text="${event.receivedAt}"></span></p>
+    <p>Content type: <span th:text="${event.contentType}"></span></p>
+    <section>
+    <h2>Replay webhook</h2>
+
+    <p>
+        Send the saved webhook body to the local demo receiver again.
+        Each replay creates a new delivery job.
+    </p>
+
+    <form method="post"
+      th:action="@{/dashboard/events/{id}/replay(id=${event.id})}">
+
+    <input type="hidden"
+           name="replayToken"
+           th:value="${replayToken}">
+
+    <button type="submit">
+        Replay webhook
+    </button>
+</form>
+
+    <p th:if="${replayMessage != null}"
+       th:text="${replayMessage}"
+       role="status"
+       style="color: #166534; overflow-wrap: anywhere;">
+    </p>
+</section>
+
+    <section>
+        <h2>Captured headers</h2>
+        <table>
+            <thead>
+            <tr><th>Header</th><th>Values</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="header : ${event.headers}">
+                <td th:text="${header.key}"></td>
+                <td th:text="${header.value}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Webhook body</h2>
+        <p>UTF-8 text preview</p>
+        <pre th:text="${bodyPreview}"></pre>
+    </section>
+    <section>
+    <h2>Delivery history</h2>
+    <p>Latest 100 attempts, newest first. Refresh to see updates.</p>
+
+    <p th:if="${#lists.isEmpty(attempts)}">
+        No recorded attempts for this event.
+        Send a new webhook to test delivery history.
+    </p>
+
+    <div style="overflow-x: auto;"
+         th:unless="${#lists.isEmpty(attempts)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Job</th>
+                <th>Attempt</th>
+                <th>Outcome</th>
+                <th>HTTP</th>
+                <th>Started</th>
+                <th>Finished</th>
+                <th>Error</th>
+                <th>Current job status</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="attempt : ${attempts}">
+                <td>
+                    <code th:text="${attempt['job_id']}"></code>
+                </td>
+                <td th:text="${attempt['attempt_number']}"></td>
+                <td th:text="${attempt['outcome']}"></td>
+                <td th:text="${attempt['http_status'] ?: '—'}"></td>
+                <td th:text="${attempt['started_at']}"></td>
+                <td th:text="${attempt['finished_at'] ?: '—'}"></td>
+                <td th:text="${attempt['error_message'] ?: '—'}"></td>
+                <td th:text="${attempt['job_status']}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</main>
+</body>
+</html>

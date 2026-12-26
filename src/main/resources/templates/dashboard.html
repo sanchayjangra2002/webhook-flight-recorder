@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Webhook Flight Recorder</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #f3f5f9;
+            color: #172033;
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        h1 { margin-bottom: 8px; }
+        .intro { color: #586174; margin-bottom: 32px; }
+        article {
+            background: white;
+            border: 1px solid #dce2ec;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        article h2 { margin-top: 0; }
+        code { overflow-wrap: anywhere; }
+        a { color: #245bd6; font-weight: 600; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Webhook Flight Recorder</h1>
+    <p class="intro">Your receiving endpoints and captured events.</p>
+    <p>
+    <a th:href="@{/dashboard/deliveries/failed}">
+        View failed deliveries →
+    </a>
+</p>
+
+    <p th:if="${#lists.isEmpty(endpoints)}">
+        No endpoints have been created yet.
+    </p>
+
+    <article th:each="endpoint : ${endpoints}">
+        <h2 th:text="${endpoint.name}">Endpoint name</h2>
+
+        <p>Receiving path:</p>
+        <p>
+            <code th:text="|/ingest/${endpoint.id}|"></code>
+        </p>
+
+        <a th:href="@{/dashboard/endpoints/{id}/events(id=${endpoint.id})}">            View captured events →
+        </a>
+    </article>
+</main>
+</body>
+</html>

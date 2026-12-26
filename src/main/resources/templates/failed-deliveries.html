@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Failed deliveries</title>
+
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #f3f5f9;
+            color: #172033;
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        a {
+            color: #245bd6;
+            font-weight: 600;
+        }
+
+        article, .empty {
+            background: white;
+            border: 1px solid #dce2ec;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        code, dd {
+            overflow-wrap: anywhere;
+        }
+
+        dt {
+            font-weight: 600;
+            margin-top: 14px;
+        }
+
+        dd {
+            margin: 4px 0 0;
+        }
+
+        pre {
+            background: #fff1f2;
+            color: #881337;
+            padding: 16px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+<main>
+    <a th:href="@{/dashboard}">← Back to dashboard</a>
+
+    <h1>Failed deliveries</h1>
+
+    <p>
+        Up to 100 failed jobs, ordered by job creation time, newest first.
+        Refresh this page to see updates.
+    </p>
+
+    <p>
+        Replaying creates a separate job. The original failed job
+        remains here as part of its delivery history.
+    </p>
+
+    <div class="empty" th:if="${#lists.isEmpty(failedJobs)}">
+        No failed deliveries found.
+    </div>
+
+    <article th:each="job : ${failedJobs}">
+        <h2 th:text="${job['endpoint_name']}">Endpoint name</h2>
+
+        <span class="badge">FAILED</span>
+
+        <dl>
+            <dt>Job ID</dt>
+            <dd><code th:text="${job['id']}"></code></dd>
+
+            <dt>Event ID</dt>
+            <dd><code th:text="${job['event_id']}"></code></dd>
+
+            <dt>Destination</dt>
+            <dd th:text="${job['destination_url']}"></dd>
+
+            <dt>Attempts used / maximum</dt>
+            <dd>
+                <span th:text="${job['attempt_count']}"></span>
+                /
+                <span th:text="${job['max_attempts']}"></span>
+            </dd>
+
+            <dt>Job created</dt>
+            <dd th:text="${job['created_at']}"></dd>
+        </dl>
+
+        <h3>Last error</h3>
+        <pre th:text="${job['last_error'] ?: 'No error details recorded'}"></pre>
+
+        <a th:href="@{/dashboard/events/{id}(id=${job['event_id']})}">
+            Inspect event and replay →
+        </a>
+    </article>
+</main>
+</body>
+</html>
